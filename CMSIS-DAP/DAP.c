@@ -226,7 +226,7 @@ static uint32_t DAP_Connect(const uint8_t *request, uint8_t *response) {
   } else {
     port = *request;
   }
-  
+
   switch (port) {
 #if (DAP_SWD != 0)
     case DAP_PORT_SWD:
@@ -256,6 +256,7 @@ static uint32_t DAP_Connect(const uint8_t *request, uint8_t *response) {
 static uint32_t DAP_Disconnect(uint8_t *response) {
 
   DAP_Data.debug_port = DAP_PORT_DISABLED;
+
   PORT_OFF();
 
   *response = DAP_OK;
@@ -285,7 +286,7 @@ static uint32_t DAP_SWJ_Pins(const uint8_t *request, uint8_t *response) {
   uint32_t select;
   uint32_t wait;
   uint32_t timestamp;
-  
+
   value  = (uint32_t) *(request+0);
   select = (uint32_t) *(request+1); 
   wait   = (uint32_t)(*(request+2) <<  0) |

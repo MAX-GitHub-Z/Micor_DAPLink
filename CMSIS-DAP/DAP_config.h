@@ -49,6 +49,9 @@ typedef const struct
   void    (* UserAbort) (void);
 } UserAppDescriptor_t;
 
+
+//#define BLUEPILL
+
 #if  !defined ( BLUEPILL      )  \
   && !defined ( BOARD_V1      ) \
   && !defined ( BOARD_V2      ) \
@@ -72,7 +75,7 @@ Provides definitions about:
 - Optional information about a connected Target Device (for Evaluation Boards).
 */
 
-#include <stm32f10x.h>
+#include "stm32f1xx.h"
 
 /// Processor Clock of the Cortex-M MCU used in the Debug Unit.
 /// This value is used to calculate the SWD/JTAG clock speed.
@@ -127,7 +130,7 @@ Provides definitions about:
 
 /// Indicate that UART Serial Wire Output (SWO) trace is available.
 /// This information is returned by the command \ref DAP_Info as part of <b>Capabilities</b>.
-#define SWO_UART                1       ///< SWO UART:  1 = available, 0 = not available.
+#define SWO_UART                0       ///< SWO UART:  1 = available, 0 = not available.
 
 /// Maximum SWO UART Baudrate.
 #define SWO_UART_MAX_BAUDRATE   1000000U  ///< 1MHz, SWO UART Maximum Baudrate in Hz.
@@ -159,7 +162,7 @@ Provides definitions about:
 
 ///@}
 
-#define GPIO_INIT(port, data) GPIO_Init(port, (GPIO_InitTypeDef *)&data)
+#define GPIO_INIT(port, data) HAL_GPIO_Init(port, (GPIO_InitTypeDef *)&data)
 #define PIN_MODE_MASK(pin)    (((uint32_t)0x0F) << ((pin) << 2))
 #define PIN_MODE(mode,pin)    (((uint32_t)mode) << ((pin) << 2))
 #define PIN_MASK(pin)         (((uint16_t)0x01) << (pin))
@@ -479,7 +482,7 @@ typedef enum Pin_e {
   do {                      \
     /* GPIO_Mode_Out_OD | GPIO_Speed_50MHz */ \
     PIN_nRESET_PORT->CRH = (PIN_nRESET_PORT->CRH & ~PIN_MODE_MASK(PIN_nRESET_PIN - 8))  \
-    | PIN_MODE(((GPIO_Mode_Out_OD | GPIO_Speed_50MHz) & 0x0F), PIN_nRESET_PIN - 8); \
+    | PIN_MODE(((GPIO_MODE_OUTPUT_OD | GPIO_SPEED_FREQ_HIGH) & 0x0F), PIN_nRESET_PIN - 8); \
     PIN_nRESET_PORT->BRR = PIN_nRESET_MASK; \
   } while (0)
 
@@ -487,14 +490,14 @@ typedef enum Pin_e {
   do {                      \
     PIN_nRESET_PORT->BSRR = PIN_nRESET_MASK; \
     PIN_nRESET_PORT->CRH = (PIN_nRESET_PORT->CRH & ~PIN_MODE_MASK(PIN_nRESET_PIN - 8))  \
-    | PIN_MODE(GPIO_Mode_IPU, PIN_nRESET_PIN - 8);    \
+    | PIN_MODE(GPIO_MODE_INPUT, PIN_nRESET_PIN - 8);    \
   } while (0)
 #else
 #define PIN_nRESET_LOW()              \
   do {                      \
     /* GPIO_Mode_Out_OD | GPIO_Speed_50MHz */ \
     PIN_nRESET_PORT->CRL = (PIN_nRESET_PORT->CRL & ~PIN_MODE_MASK(PIN_nRESET_PIN))  \
-    | PIN_MODE(((GPIO_Mode_Out_OD | GPIO_Speed_50MHz) & 0x0F), PIN_nRESET_PIN); \
+    | PIN_MODE(((GPIO_MODE_OUTPUT_OD | GPIO_SPEED_FREQ_HIGH) & 0x0F), PIN_nRESET_PIN); \
     PIN_nRESET_PORT->BRR = PIN_nRESET_MASK; \
   } while (0)
 
@@ -502,7 +505,7 @@ typedef enum Pin_e {
   do {                      \
     PIN_nRESET_PORT->BSRR = PIN_nRESET_MASK; \
     PIN_nRESET_PORT->CRL = (PIN_nRESET_PORT->CRL & ~PIN_MODE_MASK(PIN_nRESET_PIN))  \
-    | PIN_MODE(GPIO_Mode_IPU, PIN_nRESET_PIN);    \
+    | PIN_MODE(GPIO_MODE_INPUT, PIN_nRESET_PIN);    \
   } while (0)
 #endif
 
@@ -593,6 +596,7 @@ Status LEDs. In detail the operation of Hardware I/O and LED pins are enabled an
 - LED output pins are enabled and LEDs are turned off.
 
 */
+
 #define DAP_SETUP() PORT_OFF()
 
 // SWCLK/TCK I/O pin -------------------------------------
@@ -806,7 +810,6 @@ __STATIC_INLINE uint8_t PIN_nRESET_IN(void)
 #define PIN_nRESET_OUT(b) vResetTarget(b)
 
 ///@}
-
 /** 
 \defgroup DAP_Config_LEDs_gr CMSIS-DAP Hardware Status LEDs
 \ingroup DAP_ConfigIO_gr
